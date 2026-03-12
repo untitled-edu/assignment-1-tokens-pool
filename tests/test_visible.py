@@ -3,27 +3,18 @@ Visible tests - you can run them locally:
     pytest tests/test_visible.py -v
 """
 
-from homework import get_token_info, get_nft_owner, STUDENT_DATA
-
-
-def test_get_token_info_exists():
-    """get_token_info must exist and be callable."""
-    assert callable(get_token_info)
-
-
-def test_get_nft_owner_exists():
-    """get_nft_owner must exist and be callable."""
-    assert callable(get_nft_owner)
+from homework import STUDENT_DATA
 
 
 def test_student_data_has_required_fields():
     """STUDENT_DATA must contain all required keys."""
     required_keys = {
-        "wallet_address",
+        "erc20_wallet",
         "erc20_address",
         "erc20_transfer_tx",
+        "pool_wallet",
         "pool_address",
-        "swap_tx",
+        "nft_wallet",
         "erc721_address",
         "nft_mint_tx",
     }
@@ -31,19 +22,23 @@ def test_student_data_has_required_fields():
     assert not missing, f"Missing keys in STUDENT_DATA: {missing}"
 
 
-def test_get_token_info_signature():
-    """get_token_info must accept (w3, token_address) parameters."""
-    import inspect
+def test_addresses_are_hex_strings():
+    """All addresses must be hex strings starting with 0x."""
+    address_fields = [
+        "erc20_wallet", "erc20_address",
+        "pool_wallet", "pool_address",
+        "nft_wallet", "erc721_address",
+    ]
+    for field in address_fields:
+        val = STUDENT_DATA[field]
+        assert isinstance(val, str), f"{field} must be a string"
+        assert val.startswith("0x"), f"{field} must start with 0x"
 
-    sig = inspect.signature(get_token_info)
-    params = list(sig.parameters.keys())
-    assert len(params) >= 2, "get_token_info must accept at least 2 parameters (w3, token_address)"
 
-
-def test_get_nft_owner_signature():
-    """get_nft_owner must accept (w3, nft_address, token_id) parameters."""
-    import inspect
-
-    sig = inspect.signature(get_nft_owner)
-    params = list(sig.parameters.keys())
-    assert len(params) >= 3, "get_nft_owner must accept at least 3 parameters (w3, nft_address, token_id)"
+def test_tx_hashes_are_hex_strings():
+    """All transaction hashes must be hex strings starting with 0x."""
+    tx_fields = ["erc20_transfer_tx", "nft_mint_tx"]
+    for field in tx_fields:
+        val = STUDENT_DATA[field]
+        assert isinstance(val, str), f"{field} must be a string"
+        assert val.startswith("0x"), f"{field} must start with 0x"
